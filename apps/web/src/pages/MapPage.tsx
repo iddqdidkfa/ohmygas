@@ -1,8 +1,9 @@
 import { FUEL_LABELS, FUEL_TYPES, NETWORK_BY_ID, NETWORKS, REGIONS, type FuelType } from '@ohmygas/shared';
 import L from 'leaflet';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { MapContainer, Marker, Popup, TileLayer } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
+import LocateControl from '../components/LocateControl';
 import { usePrices, useStations } from '../lib/api';
 import { indexPrices, priced } from '../lib/pricing';
 import { useDiscounts } from '../store/discounts';
@@ -34,6 +35,13 @@ export default function MapPage() {
   const [max, setMax] = useState('');
   const [onlyDisc, setOnlyDisc] = useState(false);
   const [open, setOpen] = useState(false); // mobile filter sheet
+  const [locMsg, setLocMsg] = useState('');
+  const centerRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    if (!locMsg) return;
+    const t = setTimeout(() => setLocMsg(''), 4000);
+    return () => clearTimeout(t);
+  }, [locMsg]);
   const activeCount = nets.size + (region ? 1 : 0) + (max ? 1 : 0) + (onlyDisc ? 1 : 0);
 
   const idx = useMemo(() => indexPrices(prices.data ?? []), [prices.data]);
@@ -66,6 +74,14 @@ export default function MapPage() {
 
   return (
     <div className="mapwrap">
+      {locMsg && <div className="loc-msg" role="status">{locMsg}</div>}
+      <button type="button" className="locate-btn" onClick={() => centerRef.current?.()} title={uk.center} aria-label={uk.center}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" fill="currentColor" />
+          <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      </button>
       <div className="fuel-chips mobile-only" role="tablist">
         {FUEL_TYPES.map((f) => (
           <button key={f} role="tab" aria-selected={f === fuel} className={f === fuel ? 'on' : ''} onClick={() => setFuel(f)}>
@@ -153,6 +169,7 @@ export default function MapPage() {
             );
           })}
         </MarkerClusterGroup>
+        <LocateControl onError={setLocMsg} centerRef={centerRef} />
       </MapContainer>
     </div>
   );
