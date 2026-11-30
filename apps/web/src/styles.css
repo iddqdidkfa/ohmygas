@@ -53,7 +53,6 @@ table.pop td { padding: 2px 8px 2px 0; border: 0; }
   .sheet-head { display: flex !important; justify-content: space-between; align-items: center; position: sticky; top: -12px; background: var(--card); padding: 4px 0; }
   .sheet-head button { background: var(--accent); color: #fff; border-color: var(--accent); }
 }
-}
 
 .net-list { display: grid; gap: 12px; }
 .net-card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px 14px; }
