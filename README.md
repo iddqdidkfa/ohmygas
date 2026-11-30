@@ -29,7 +29,8 @@ npm test && npm run typecheck
 2. Settings → Pages → Build and deployment → Source: **GitHub Actions**.
 3. Actions → «Update data and deploy» → Run workflow (або просто push у `main`).
 
-Сайт буде за адресою `https://<user>.github.io/<repo>/`. Далі воркфлоу сам запускається кожні 3 години й оновлює **лише ціни**.
+Сайт буде за адресою `https://<user>.github.io/<repo>/`. Далі воркфлоу сам запускається **щодня о 14:30 за Києвом** і оновлює **лише ціни**
+(GitHub може запустити заплановане завдання із запізненням). Оновити вручну: Actions → «Update data and deploy» → Run workflow.
 
 ### Оновлення станцій (локально)
 

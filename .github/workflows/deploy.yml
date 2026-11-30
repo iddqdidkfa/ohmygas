@@ -3,8 +3,11 @@ name: Update data and deploy
 on:
   push:
     branches: [main]
+  # Once a day at 14:30 Kyiv time. Cron is UTC-only, so both offsets are scheduled and the
+  # "gate" job keeps the one that matches Kyiv's current offset (EET +2 winter / EEST +3 summer).
   schedule:
-    - cron: '17 */3 * * *' # every 3 hours (UTC)
+    - cron: '30 12 * * *' # 14:30 EET (winter)
+    - cron: '30 11 * * *' # 14:30 EEST (summer)
   workflow_dispatch:
 
 permissions:
@@ -17,9 +20,32 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - id: check
+        env:
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          offset=$(TZ=Europe/Kyiv date +%z)
+          run=true
+          if [ "$EVENT" = schedule ]; then
+            case "$offset:$CRON" in
+              "+0200:30 12 * * *"|"+0300:30 11 * * *") run=true ;;
+              *) run=false ;;
+            esac
+          fi
+          echo "Kyiv offset $offset, trigger '$CRON' -> run=$run"
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
   # Updates prices, commits them and builds the site. Slow/side-effecting work lives here,
   # so a flaky deploy can be re-run on its own ("Re-run failed jobs") without touching data.
   build:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     outputs:
       # attempt-specific so "Re-run all jobs" never leaves two artifacts with the same name
