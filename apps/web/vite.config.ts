@@ -32,7 +32,7 @@ export default defineConfig({
     staticData(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'logos/*.png'],
       manifest: {
         name: 'OhMyGas — ціни на пальне',
         short_name: 'OhMyGas',

@@ -8,18 +8,28 @@ import { usePrices, useStations } from '../lib/api';
 import { indexPrices, priced } from '../lib/pricing';
 import { useDiscounts } from '../store/discounts';
 import { uk } from '../uk';
+import NetworkBadge from '../components/NetworkBadge';
+import { logoUrl } from '../lib/logos';
 
 const iconCache = new Map<string, L.DivIcon>();
-function icon(color: string, label: string) {
-  const k = color + label;
+function icon(networkId: string, color: string, label: string) {
+  const k = networkId + color + label;
   let i = iconCache.get(k);
   if (!i) {
-    i = L.divIcon({
-      className: '',
-      html: `<div class="pin" style="background:${color}">${label}</div>`,
-      iconSize: [46, 22],
-      iconAnchor: [23, 11],
-    });
+    const logo = logoUrl(networkId);
+    i = logo
+      ? L.divIcon({
+          className: '',
+          html: `<div class="pin pin-logo" style="border-color:${color}"><img src="${logo}" alt=""><span>${label}</span></div>`,
+          iconSize: [64, 28],
+          iconAnchor: [32, 14],
+        })
+      : L.divIcon({
+          className: '',
+          html: `<div class="pin" style="background:${color}">${label}</div>`,
+          iconSize: [46, 22],
+          iconAnchor: [23, 11],
+        });
     iconCache.set(k, i);
   }
   return i;
@@ -127,7 +137,7 @@ export default function MapPage() {
           {NETWORKS.map((n) => (
             <label key={n.id} className="check">
               <input type="checkbox" checked={nets.has(n.id)} onChange={() => toggle(n.id)} />
-              <span className="dot" style={{ background: n.color }} /> {n.name}
+              <NetworkBadge network={n} /> {n.name}
             </label>
           ))}
         </div>
@@ -146,7 +156,7 @@ export default function MapPage() {
           {rows.map(({ s, p }) => {
             const net = NETWORK_BY_ID[s.networkId];
             return (
-              <Marker key={s.id} position={[s.lat, s.lng]} icon={icon(net?.color ?? '#757575', p.final.toFixed(1))}>
+              <Marker key={s.id} position={[s.lat, s.lng]} icon={icon(s.networkId, net?.color ?? '#757575', p.final.toFixed(1))}>
                 <Popup>
                   <strong>{s.name}</strong>
                   <div className="muted">{net?.name}{s.address ? ` · ${s.address}` : ''}</div>

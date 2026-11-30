@@ -4,6 +4,7 @@ import { usePrices } from '../lib/api';
 import { indexPrices, priced } from '../lib/pricing';
 import { useDiscounts } from '../store/discounts';
 import { uk } from '../uk';
+import NetworkBadge from '../components/NetworkBadge';
 
 export default function PricesPage() {
   const { data, isLoading, error } = usePrices();
@@ -39,7 +40,7 @@ export default function PricesPage() {
             <li key={n.id} className={i === 0 ? 'best' : ''}>
               <span className="rank">{i + 1}</span>
               <span className="rname">
-                <span className="dot" style={{ background: n.color }} /> {n.name}
+                <NetworkBadge network={n} /> {n.name}
               </span>
               <span className="rprice">
                 {p.final < p.base && <s className="muted">{p.base.toFixed(2)}</s>}
@@ -64,7 +65,7 @@ export default function PricesPage() {
             {NETWORKS.map((n) => (
               <tr key={n.id}>
                 <td>
-                  <span className="dot" style={{ background: n.color }} /> {n.name}
+                  <NetworkBadge network={n} /> {n.name}
                 </td>
                 {FUEL_TYPES.map((f) => {
                   const p = priced(idx, discounts, n.id, f);

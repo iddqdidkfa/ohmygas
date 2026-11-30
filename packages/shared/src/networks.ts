@@ -2,7 +2,7 @@ import type { Network } from './types';
 
 export const NETWORKS: Network[] = [
   { id: 'wog', name: 'WOG', color: '#00a651', aliases: ['wog', 'вог'] },
-  { id: 'okko', name: 'OKKO', color: '#e30613', aliases: ['okko', 'окко'] },
+  { id: 'okko', name: 'OKKO', color: '#6bba45', aliases: ['okko', 'окко'] },
   { id: 'socar', name: 'SOCAR', color: '#0072bc', aliases: ['socar', 'сокар'] },
   { id: 'upg', name: 'UPG', color: '#f7941d', aliases: ['upg', 'упг'] },
   { id: 'klo', name: 'KLO', color: '#0b3d91', aliases: ['klo', 'кло'] },

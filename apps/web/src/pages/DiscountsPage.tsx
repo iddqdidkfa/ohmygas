@@ -2,6 +2,7 @@ import { FUEL_LABELS, FUEL_TYPES, NETWORKS } from '@ohmygas/shared';
 import { useRef } from 'react';
 import { uk } from '../uk';
 import { dkey, useDiscounts } from '../store/discounts';
+import NetworkBadge from '../components/NetworkBadge';
 
 export default function DiscountsPage() {
   const { discounts, set, replaceAll, clear } = useDiscounts();
@@ -36,7 +37,7 @@ export default function DiscountsPage() {
         {networks.map((n) => (
           <section key={n.id} className="net-card">
             <h2>
-              <span className="dot" style={{ background: n.color }} /> {n.name}
+              <NetworkBadge network={n} /> {n.name}
             </h2>
             <div className="fuel-grid">
               {FUEL_TYPES.map((f) => {
