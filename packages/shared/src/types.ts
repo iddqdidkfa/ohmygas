@@ -15,6 +15,10 @@ export interface Network {
   color: string;
   /** lowercase aliases matched against OSM brand/name/operator tags */
   aliases: string[];
+  /** like aliases, but only as whole words (short names that occur inside other words) */
+  words?: string[];
+  /** the whole brand/name/operator value must equal this (generic words like "маркет") */
+  exact?: string[];
 }
 
 export interface Station {

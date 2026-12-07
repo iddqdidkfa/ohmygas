@@ -3,11 +3,15 @@ import type { FuelType, PriceEntry } from '@ohmygas/shared';
 
 const URL = 'https://index.minfin.com.ua/ua/markets/fuel/tm/';
 
-/** minfin operator name -> our network id. Unlisted operators are ignored. */
+/** minfin operator name -> our network id. Unlisted operators are skipped with a warning. */
 const OPERATORS: Record<string, string> = {
   WOG: 'wog', ОККО: 'okko', SOCAR: 'socar', UPG: 'upg', KLO: 'klo', AMIC: 'amic',
   'БРСМ-Нафта': 'brsm', UKRNAFTA: 'ukrnafta', Chipo: 'chipo', Marshal: 'marshal', Neftek: 'neftek',
   'Green Wave': 'greenwave', 'Grand Petrol': 'grandpetrol', Mango: 'mango', BVS: 'bvs', VST: 'vst',
+  BARS: 'bars', 'Brent Oil': 'brentoil', EURO5: 'euro5', Ovis: 'ovis', Parallel: 'parallel', RLS: 'rls',
+  Rodnik: 'rodnik', 'SUN OIL': 'sunoil', VostokGaz: 'vostokgaz', ZOG: 'zog', 'Авантаж 7': 'avantazh7',
+  Автотранс: 'avtotrans', ДНІПРОНАФТА: 'dnipronafta', Катрал: 'katral', Кворум: 'kvorum', Маркет: 'market',
+  Олас: 'olas', 'Рур груп': 'rurgrup', СВОЇ: 'svoi', Фактор: 'faktor',
 };
 
 const COLUMNS: Record<string, FuelType> = { 'А95+': 'A95_PLUS', А95: 'A95', А92: 'A92', ДП: 'DIESEL', Газ: 'LPG' };
@@ -33,8 +37,13 @@ export function parseMinfin(html: string, fallbackDate = new Date()): PriceEntry
   const out: PriceEntry[] = [];
   table.find('tr').slice(1).each((_, tr) => {
     const cells = $(tr).find('td');
-    const networkId = OPERATORS[$(cells[0]).text().trim()];
-    if (!networkId) return;
+    const operator = $(cells[0]).text().trim();
+    const networkId = OPERATORS[operator];
+    if (!networkId) {
+      // "::warning::" makes it show up as an annotation on the GitHub Actions run
+      if (operator) console.warn(`::warning::minfin: unknown operator "${operator}" - add it to networks.ts and minfin.ts`);
+      return;
+    }
     // some rows carry an extra empty marker cell after the name; align from the right
     const offset = cells.length - cols.length;
     cols.forEach((fuel, i) => {
